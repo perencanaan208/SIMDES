@@ -16668,15 +16668,7 @@ function _totalPbjFoto(d) {
 
 // ---- Isi filter tahun PBJ ----
 function populatePBJTahun() {
-  const sel = document.getElementById('ft-pbj');
-  if (!sel) return;
-  const tahuns = [...new Set(dataKegiatan.filter(_isPembangunan).map(d => String(d.tahun)).filter(Boolean))].sort().reverse();
-  const cur = sel.value || String(new Date().getFullYear());
-  sel.innerHTML = '<option value="">Semua Tahun</option>' +
-    tahuns.map(t => `<option value="${t}"${t===cur?' selected':''}>${t}</option>`).join('');
-  // Default ke tahun saat ini jika ada
-  const curY = String(new Date().getFullYear());
-  if (!sel.value && tahuns.includes(curY)) sel.value = curY;
+  _isiTahunPemb('ft-pbj');
 }
 
 function populateRealTahun() {
@@ -17520,15 +17512,7 @@ function _totalSemuaFoto(d) {
 }
 
 function populateUpahTahun() {
-  const sel = document.getElementById('ft-upah');
-  if (!sel) return;
-  const tahuns = [...new Set(dataKegiatan.filter(_isPembangunan).map(d => String(d.tahun)).filter(Boolean))].sort().reverse();
-  const cur = sel.value || String(new Date().getFullYear());
-  sel.innerHTML = '<option value="">Semua Tahun</option>' +
-    tahuns.map(t => `<option value="${t}"${t===cur?' selected':''}>${t}</option>`).join('');
-  // Default ke tahun saat ini jika ada
-  const curY = String(new Date().getFullYear());
-  if (!sel.value && tahuns.includes(curY)) sel.value = curY;
+  _isiTahunPemb('ft-upah');
 }
 
 function renderUpah(filtered) {
@@ -29861,12 +29845,7 @@ function renderDashboardPerencanaan() {
 // ================================================================
 
 function populateSPJTahun() {
-  const sel = document.getElementById('ft-spj');
-  if (!sel) return;
-  const tahuns = [...new Set(dataKegiatan.filter(_isPembangunan).map(d => String(d.tahun)).filter(t => t && t !== 'undefined'))].sort().reverse();
-  const cur = sel.value; // pertahankan pilihan user, jangan paksa default
-  sel.innerHTML = '<option value="">Semua Tahun</option>' +
-    tahuns.map(t => `<option value="${t}"${t===cur?' selected':''}>${t}</option>`).join('');
+  _isiTahunPemb('ft-spj');
 }
 
 function renderSPJ(filtered) {
