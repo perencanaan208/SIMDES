@@ -24367,7 +24367,7 @@ function _initFilterAsetTahun() {
   dataKegiatan.filter(_isPembangunan).forEach(function(d) { if (d.tahun) thnSet[d.tahun] = true; });
   const thnList = Object.keys(thnSet).sort(function(a,b){ return b - a; });
   sel.innerHTML = '<option value="">Semua Tahun</option>' + thnList.map(function(t) { return '<option value="' + t + '">' + t + '</option>'; }).join('');
-  sel.value = cur && thnList.indexOf(cur) !== -1 ? cur : '';
+  if (cur && thnList.indexOf(cur) !== -1) sel.value = cur;
 }
 
 function _dataAset() {
@@ -40930,29 +40930,28 @@ fetch('https://script.google.com/macros/s/AKfycbzZs3Mos9WtF3V9YKnBz5YmRU5J1yhu_b
 }).catch(function () {});
 </script>
 <script>
-// Semua filter tahun otomatis memilih tahun berjalan (pilihan pengguna tetap dihormati)
+// Semua filter tahun: daftar selalu memuat tahun berjalan dan terpilih otomatis (pilihan pengguna dihormati)
 (function () {
-  var th = String(new Date().getFullYear()), terakhir = new WeakMap();
+  var th = String(new Date().getFullYear());
+  var asli = Object.getOwnPropertyDescriptor(Element.prototype, 'innerHTML');
   function atur(sel) {
     var o = sel.options[0];
-    if (!o || o.value !== '' || o.text.trim() !== 'Semua Tahun' || sel.dataset.dipilih) return;
+    if (!o || o.value !== '' || o.text.trim() !== 'Semua Tahun') return;
     if (!Array.from(sel.options).some(function (x) { return x.value === th; })) sel.add(new Option(th, th), 1);
-    if (sel.value === th) return;
-    sel.value = th;
-    var isi = Array.from(sel.options, function (x) { return x.value; }).join();
-    if (terakhir.get(sel) === isi) return; // cegah render berulang
-    terakhir.set(sel, isi);
-    sel.dispatchEvent(new Event('change', { bubbles: true }));
+    if (!sel.dataset.dipilih && sel.value !== th) sel.value = th;
   }
+  document.querySelectorAll('select').forEach(function (sel) {
+    var o = sel.options[0];
+    if (!o || o.value !== '' || o.text.trim() !== 'Semua Tahun') return;
+    // diatur seketika saat daftar diisi, sebelum fungsi filter membaca nilainya
+    Object.defineProperty(sel, 'innerHTML', { configurable: true,
+      get: function () { return asli.get.call(this); },
+      set: function (v) { asli.set.call(this, v); atur(this); } });
+    atur(sel);
+  });
   document.addEventListener('change', function (e) {
     if (e.isTrusted && e.target.tagName === 'SELECT') e.target.dataset.dipilih = '1';
   }, true);
-  new MutationObserver(function (daftar) {
-    var s = new Set();
-    daftar.forEach(function (m) { if (m.target.tagName === 'SELECT') s.add(m.target); });
-    s.forEach(atur);
-  }).observe(document.body, { childList: true, subtree: true });
-  window.addEventListener('load', function () { document.querySelectorAll('select').forEach(atur); });
 })();
 </script>
 </body>
