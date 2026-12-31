@@ -2020,6 +2020,7 @@ body.dark-mode hr{border-color:#28392C;}
     </div>
     <div class="filter-bar">
       <input type="text" id="cari-rekap" placeholder="🔍 Cari uraian / lokasi / PKA..." oninput="filterRekap()">
+      <select id="ft-rekap" onchange="filterRekap()" style="min-width:110px;"><option value="">Semua Tahun</option></select>
       <select id="fs-rekap" onchange="filterRekap()">
         <option value="">Semua Sumber Dana</option>
         <option value="DD-1">Dana Desa Tahap I</option><option value="DD-2">Dana Desa Tahap II</option><option value="DD-3">Dana Desa Tahap III</option><option value="ADD-1">ADD Tahap I</option><option value="ADD-2">ADD Tahap II</option><option value="ADD-3">ADD Tahap III</option><option value="ADD-GAJI13">ADD Gaji ke-13</option>
@@ -9845,6 +9846,7 @@ function toggleKunciProgram(id) {
 // REKAP
 // ================================================================
 function renderRekap(filtered) {
+  if (filtered === undefined && !renderRekap._f) { renderRekap._f = 1; try { return filterRekap(); } catch (e) {} finally { renderRekap._f = 0; } }
   const belum = dataKegiatan.filter(d => _isPembangunan(d) && (!d.realisasi || !d.realisasi.anggaran || d.realisasi.anggaran === 0));
   const data  = filtered !== undefined ? filtered : belum;
   const tbody = document.getElementById('tbody-rekap');
@@ -9871,11 +9873,23 @@ function renderRekap(filtered) {
   try { applyGranularPermission(); } catch(e){}
 }
 
+function _isiTahunPemb(selId) { // default tahun berjalan, pilihan pengguna dipertahankan
+  var sel = document.getElementById(selId); if (!sel) return;
+  var cur = sel.value, curY = String(new Date().getFullYear()), set = {};
+  set[curY] = true;
+  dataKegiatan.forEach(function (d) { if (_isPembangunan(d) && d.tahun) set[String(d.tahun)] = true; });
+  sel.innerHTML = '<option value="">Semua Tahun</option>' + Object.keys(set).sort().reverse().map(function (y) { return '<option value="' + y + '">' + y + '</option>'; }).join('');
+  sel.value = _pkaTahunInit[selId] ? cur : curY;
+  _pkaTahunInit[selId] = true;
+}
+
 function filterRekap() {
+  _isiTahunPemb('ft-rekap');
+  const thn  = document.getElementById('ft-rekap').value;
   const cari = document.getElementById('cari-rekap').value.toLowerCase();
   const sd   = document.getElementById('fs-rekap').value;
   const belum = dataKegiatan.filter(d => _isPembangunan(d) && (!d.realisasi || !d.realisasi.anggaran || d.realisasi.anggaran === 0));
-  renderRekap(belum.filter(d => (!cari || (d.uraian+d.lokasi+d.pka).toLowerCase().includes(cari)) && (!sd || d.sd === sd)));
+  renderRekap(belum.filter(d => (!cari || (d.uraian+d.lokasi+d.pka).toLowerCase().includes(cari)) && (!sd || d.sd === sd) && (!thn || String(d.tahun) === thn)));
 }
 
 // ================================================================
@@ -9902,6 +9916,7 @@ function _pkaIsiTahun(selId, kategori) {
 }
 
 function renderRekapTuUmum(filtered) {
+  if (filtered === undefined && !renderRekapTuUmum._f) { renderRekapTuUmum._f = 1; try { return filterRekapTuUmum(); } catch (e) {} finally { renderRekapTuUmum._f = 0; } }
   if (filtered === undefined) { try { return filterRekapTuUmum(); } catch (e) { console.warn('filterRekapTuUmum:', e); } }
   const belum = dataKegiatan.filter(d => d.kategori === 'tuumum-pka' && (!d.realisasi || !d.realisasi.anggaran || d.realisasi.anggaran === 0));
   const data  = filtered !== undefined ? filtered : belum;
@@ -9940,6 +9955,7 @@ function filterRekapTuUmum() {
 }
 
 function renderRealTuUmum(filtered) {
+  if (filtered === undefined && !renderRealTuUmum._f) { renderRealTuUmum._f = 1; try { return filterRealTuUmum(); } catch (e) {} finally { renderRealTuUmum._f = 0; } }
   if (filtered === undefined) { try { return filterRealTuUmum(); } catch (e) { console.warn('filterRealTuUmum:', e); } }
   const src   = dataKegiatan.filter(d => d.kategori === 'tuumum-pka' && d.realisasi && d.realisasi.anggaran > 0);
   const data  = filtered !== undefined ? filtered : src;
@@ -9995,6 +10011,7 @@ function filterRealTuUmum() {
 }
 
 function renderRekapPKA(filtered) {
+  if (filtered === undefined && !renderRekapPKA._f) { renderRekapPKA._f = 1; try { return filterRekapPKA(); } catch (e) {} finally { renderRekapPKA._f = 0; } }
   if (filtered === undefined) { try { return filterRekapPKA(); } catch (e) { console.warn('filterRekapPKA:', e); } }
   const belum = dataKegiatan.filter(d => d.kategori === 'perencanaan-pka' && (!d.realisasi || !d.realisasi.anggaran || d.realisasi.anggaran === 0));
   const data  = filtered !== undefined ? filtered : belum;
@@ -10035,6 +10052,7 @@ function filterRekapPKA() {
 
 
 function renderRealPKA(filtered) {
+  if (filtered === undefined && !renderRealPKA._f) { renderRealPKA._f = 1; try { return filterRealPKA(); } catch (e) {} finally { renderRealPKA._f = 0; } }
   if (filtered === undefined) { try { return filterRealPKA(); } catch (e) { console.warn('filterRealPKA:', e); } }
   const src   = dataKegiatan.filter(d => d.kategori === 'perencanaan-pka' && d.realisasi && d.realisasi.anggaran > 0);
   const data  = filtered !== undefined ? filtered : src;
@@ -10095,6 +10113,7 @@ function filterRealPKA() {
 // sendiri (kategori 'pelayanan-pka'), tidak tercampur dengan PKA Kaur Perencanaan.
 // ================================================================
 function renderRekapPelayanan(filtered) {
+  if (filtered === undefined && !renderRekapPelayanan._f) { renderRekapPelayanan._f = 1; try { return filterRekapPelayanan(); } catch (e) {} finally { renderRekapPelayanan._f = 0; } }
   if (filtered === undefined) { try { return filterRekapPelayanan(); } catch (e) { console.warn('filterRekapPelayanan:', e); } }
   const belum = dataKegiatan.filter(d => d.kategori === 'pelayanan-pka' && (!d.realisasi || !d.realisasi.anggaran || d.realisasi.anggaran === 0));
   const data  = filtered !== undefined ? filtered : belum;
@@ -10133,6 +10152,7 @@ function filterRekapPelayanan() {
 }
 
 function renderRealPelayanan(filtered) {
+  if (filtered === undefined && !renderRealPelayanan._f) { renderRealPelayanan._f = 1; try { return filterRealPelayanan(); } catch (e) {} finally { renderRealPelayanan._f = 0; } }
   if (filtered === undefined) { try { return filterRealPelayanan(); } catch (e) { console.warn('filterRealPelayanan:', e); } }
   const src   = dataKegiatan.filter(d => d.kategori === 'pelayanan-pka' && d.realisasi && d.realisasi.anggaran > 0);
   const data  = filtered !== undefined ? filtered : src;
@@ -10191,6 +10211,7 @@ function filterRealPelayanan() {
 // REALISASI
 // ================================================================
 function renderReal(filtered) {
+  if (filtered === undefined && !renderReal._f) { renderReal._f = 1; try { return filterReal(); } catch (e) {} finally { renderReal._f = 0; } }
   const src  = dataKegiatan.filter(d => _isPembangunan(d) && d.realisasi && d.realisasi.anggaran > 0);
   const data = filtered !== undefined ? filtered : src;
   const tbody = document.getElementById('tbody-real');
@@ -10252,6 +10273,7 @@ function _realMapsBtn(d) {
 }
 
 function filterReal() {
+  _isiTahunPemb('ft-real');
   const sd   = document.getElementById('fs-real').value;
   const thn  = document.getElementById('ft-real').value;
   const cari = document.getElementById('cari-real').value.toLowerCase();
@@ -16658,20 +16680,12 @@ function populatePBJTahun() {
 }
 
 function populateRealTahun() {
-  const sel = document.getElementById('ft-real');
-  if (!sel) return;
-  // Kumpulkan semua tahun dari data (konversi ke string agar konsisten)
-  const tahuns = [...new Set(dataKegiatan.filter(_isPembangunan).map(d => String(d.tahun)).filter(Boolean))].sort().reverse();
-  const cur = sel.value || String(new Date().getFullYear());
-  sel.innerHTML = '<option value="">Semua Tahun</option>' +
-    tahuns.map(t => `<option value="${t}"${t===cur?' selected':''}>${t}</option>`).join('');
-  // Default ke tahun saat ini jika ada
-  const curY = String(new Date().getFullYear());
-  if (!sel.value && tahuns.includes(curY)) sel.value = curY;
+  _isiTahunPemb('ft-real');
 }
 
 // ---- Render tabel PBJ ----
 function renderPBJ(filtered) {
+  if (filtered === undefined && !renderPBJ._f) { renderPBJ._f = 1; try { return filterPBJ(); } catch (e) {} finally { renderPBJ._f = 0; } }
   const data  = filtered !== undefined ? filtered : dataKegiatan.filter(_isPembangunan);
   const tbody = document.getElementById('tbody-pbj');
   if (!tbody) return;
@@ -17518,6 +17532,7 @@ function populateUpahTahun() {
 }
 
 function renderUpah(filtered) {
+  if (filtered === undefined && !renderUpah._f) { renderUpah._f = 1; try { return filterUpah(); } catch (e) {} finally { renderUpah._f = 0; } }
   const data  = filtered !== undefined ? filtered : dataKegiatan.filter(_isPembangunan);
   const tbody = document.getElementById('tbody-upah');
   if (!tbody) return;
@@ -29855,6 +29870,7 @@ function populateSPJTahun() {
 }
 
 function renderSPJ(filtered) {
+  if (filtered === undefined && !renderSPJ._f) { renderSPJ._f = 1; try { return filterSPJ(); } catch (e) {} finally { renderSPJ._f = 0; } }
   const data  = filtered !== undefined ? filtered : dataKegiatan.filter(_isPembangunan);
   const tbody = document.getElementById('tbody-spj');
   if (!tbody) return;
@@ -35197,6 +35213,7 @@ function filterAgenda() {
   renderAgenda(_agendaFiltered());
 }
 function renderAgenda(data) {
+  if (data === undefined && !renderAgenda._f) { renderAgenda._f = 1; try { return filterAgenda(); } catch (e) {} finally { renderAgenda._f = 0; } }
   var tbody = document.getElementById('tbody-agenda'), cnt = document.getElementById('bukua7-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataAgenda()).length + ' data';
   if (!tbody) return;
@@ -35417,6 +35434,7 @@ function filterEkspedisi() { _abIsiTahun('filter-ekspedisi-tahun', _dataEkspedis
 function _ekImgSrc(url, w) { return (url && url.indexOf('data:') === 0) ? url : driveThumb(url, w || 300); }
 function _ekWaktu(iso) { try { return iso ? new Date(iso).toLocaleString('id-ID') : ''; } catch (e) { return ''; } }
 function renderEkspedisi(data) {
+  if (data === undefined && !renderEkspedisi._f) { renderEkspedisi._f = 1; try { return filterEkspedisi(); } catch (e) {} finally { renderEkspedisi._f = 0; } }
   var tbody = document.getElementById('tbody-ekspedisi'), cnt = document.getElementById('bukua8-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataEkspedisi()).length + ' data';
   if (!tbody) return;
@@ -35777,6 +35795,7 @@ function _suratUndanganFiltered() {
 }
 function filterSuratUndangan() { _abIsiTahun('filter-suratundangan-tahun', _dataSuratUndangan(), 'suTglSurat'); renderSuratUndangan(_suratUndanganFiltered()); }
 function renderSuratUndangan(data) {
+  if (data === undefined && !renderSuratUndangan._f) { renderSuratUndangan._f = 1; try { return filterSuratUndangan(); } catch (e) {} finally { renderSuratUndangan._f = 0; } }
   var tbody = document.getElementById('tbody-suratundangan'), cnt = document.getElementById('suratundangan-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataSuratUndangan()).length + ' data';
   if (!tbody) return;
@@ -36120,6 +36139,7 @@ function _suratSppdFiltered() {
 }
 function filterSuratSppd() { _abIsiTahun('filter-suratsppd-tahun', _dataSuratSppd(), 'spTglSurat'); renderSuratSppd(_suratSppdFiltered()); }
 function renderSuratSppd(data) {
+  if (data === undefined && !renderSuratSppd._f) { renderSuratSppd._f = 1; try { return filterSuratSppd(); } catch (e) {} finally { renderSuratSppd._f = 0; } }
   var tbody = document.getElementById('tbody-suratsppd'), cnt = document.getElementById('suratsppd-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataSuratSppd()).length + ' data';
   if (!tbody) return;
@@ -36404,6 +36424,7 @@ function _suratPengantarFiltered() {
 }
 function filterSuratPengantar() { _abIsiTahun('filter-suratpengantar-tahun', _dataSuratPengantar(), 'spgTglSurat'); renderSuratPengantar(_suratPengantarFiltered()); }
 function renderSuratPengantar(data) {
+  if (data === undefined && !renderSuratPengantar._f) { renderSuratPengantar._f = 1; try { return filterSuratPengantar(); } catch (e) {} finally { renderSuratPengantar._f = 0; } }
   var tbody = document.getElementById('tbody-suratpengantar'), cnt = document.getElementById('suratpengantar-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataSuratPengantar()).length + ' data';
   if (!tbody) return;
@@ -36907,6 +36928,7 @@ function _suratEdaranFiltered() {
 }
 function filterSuratEdaran() { _abIsiTahun('filter-suratedaran-tahun', _dataSuratEdaran(), 'sedTglSurat'); renderSuratEdaran(_suratEdaranFiltered()); }
 function renderSuratEdaran(data) {
+  if (data === undefined && !renderSuratEdaran._f) { renderSuratEdaran._f = 1; try { return filterSuratEdaran(); } catch (e) {} finally { renderSuratEdaran._f = 0; } }
   var tbody = document.getElementById('tbody-suratedaran'), cnt = document.getElementById('suratedaran-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataSuratEdaran()).length + ' data';
   if (!tbody) return;
@@ -37235,6 +37257,7 @@ function _siltapFiltered() {
 }
 function filterSiltap() { _stlIsiTahun(); renderSiltap(_siltapFiltered()); }
 function renderSiltap(data) {
+  if (data === undefined && !renderSiltap._f) { renderSiltap._f = 1; try { return filterSiltap(); } catch (e) {} finally { renderSiltap._f = 0; } }
   var tbody = document.getElementById('tbody-siltap'), cnt = document.getElementById('tuumum-siltap-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataSiltap()).length + ' data';
   if (!tbody) return;
@@ -37567,6 +37590,7 @@ function _honorBpdFiltered() {
 }
 function filterHonorBpd() { _hbdIsiTahun(); renderHonorBpd(_honorBpdFiltered()); }
 function renderHonorBpd(data) {
+  if (data === undefined && !renderHonorBpd._f) { renderHonorBpd._f = 1; try { return filterHonorBpd(); } catch (e) {} finally { renderHonorBpd._f = 0; } }
   var tbody = document.getElementById('tbody-honorbpd'), cnt = document.getElementById('tuumum-honorbpd-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataHonorBpd()).length + ' data';
   if (!tbody) return;
@@ -37991,6 +38015,7 @@ function _honorRtFiltered() {
 }
 function filterHonorRt() { _hrtIsiTahun(); renderHonorRt(_honorRtFiltered()); }
 function renderHonorRt(data) {
+  if (data === undefined && !renderHonorRt._f) { renderHonorRt._f = 1; try { return filterHonorRt(); } catch (e) {} finally { renderHonorRt._f = 0; } }
   var tbody = document.getElementById('tbody-honorrt'), cnt = document.getElementById('tuumum-honorrt-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + (_dataHonorRt()).length + ' data';
   if (!tbody) return;
@@ -38787,6 +38812,7 @@ function _tjFiltered() {
 }
 function filterTunjangan() { _tjIsiTahun(); renderTunjangan(_tjFiltered()); }
 function renderTunjangan(data) {
+  if (data === undefined && !renderTunjangan._f) { renderTunjangan._f = 1; try { return filterTunjangan(); } catch (e) {} finally { renderTunjangan._f = 0; } }
   var tbody = document.getElementById('tbody-tunjangan'), cnt = document.getElementById(TJ_MENU + '-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + _dataTunjangan().length + ' data';
   if (!tbody) return;
@@ -39044,6 +39070,7 @@ function _slmFiltered() {
 }
 function filterSpLinmas() { _slmIsiTahun(); renderSpLinmas(_slmFiltered()); }
 function renderSpLinmas(data) {
+  if (data === undefined && !renderSpLinmas._f) { renderSpLinmas._f = 1; try { return filterSpLinmas(); } catch (e) {} finally { renderSpLinmas._f = 0; } }
   var tbody = document.getElementById('tbody-bpjslinmas'), cnt = document.getElementById('tuumum-bpjslinmas-rekap-cnt');
   if (cnt) cnt.textContent = data.length + ' data dari ' + _dataSpLinmas().length + ' data';
   if (!tbody) return;
