@@ -15248,34 +15248,10 @@ function _lgDekrip(o) {
 }
 function _lgAkunMuat() { try { var a = JSON.parse(localStorage.getItem(_LG_AKUN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _lgAkunTulis(a) { try { localStorage.setItem(_LG_AKUN_KEY, JSON.stringify(a)); } catch (e) {} }
-function _lgSimpanAkun(usr, pwd) {   // dipanggil setelah login berhasil
-  var ck = document.getElementById('login-ingat'); if (ck && !ck.checked) return;
-  var simpan = function (enc) {
-    var a = _lgAkunMuat().filter(function (x) { return x.u !== usr; });
-    var o = { u: usr, t: Date.now() }; if (enc) { o.p = enc.p; o.i = enc.i; }
-    a.unshift(o); _lgAkunTulis(a.slice(0, 5));
-  };
-  try { _lgEnkrip(pwd).then(simpan, function () { simpan(null); }); } catch (e) { simpan(null); }
-}
+function _lgSimpanAkun() {}
 function _lgSembunyiAkun() { var b = document.getElementById('login-akun-list'); if (b) b.style.display = 'none'; }
-function _lgTampilAkun() {
-  var box = document.getElementById('login-akun-list'), u = document.getElementById('login-user');
-  if (!box || !u || u.disabled) return;
-  var q = u.value.trim().toLowerCase();
-  var a = _lgAkunMuat().filter(function (x) { return !q || String(x.u).indexOf(q) === 0; });
-  if (!a.length) { box.style.display = 'none'; return; }
-  box.innerHTML = '<div style="padding:8px 12px 4px;font-size:10.5px;font-weight:700;color:#8EA886;letter-spacing:.4px;">AKUN YANG PERNAH DIPAKAI</div>'
-    + a.map(function (x) {
-      var arg = encodeURIComponent(x.u).replace(/'/g, '%27');
-      return '<div onpointerdown="event.preventDefault();_lgPilihAkun(decodeURIComponent(\'' + arg + '\'))" style="display:flex;align-items:center;gap:10px;padding:9px 12px;cursor:pointer;border-top:1px solid #F0F4EE;" onmouseover="this.style.background=\'#F3F8F0\'" onmouseout="this.style.background=\'\'">'
-        + '<div style="width:30px;height:30px;border-radius:50%;background:#EAF6E4;color:#2E6B15;display:flex;align-items:center;justify-content:center;font-size:15px;flex-shrink:0;"><i class="ti ti-user"></i></div>'
-        + '<div style="min-width:0;flex:1;"><div style="font-size:13px;font-weight:700;color:#1A2B16;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">' + _abE(x.u) + '</div>'
-        + '<div style="font-size:11px;color:#8EA886;">' + (x.p ? 'Password tersimpan \u2022\u2022\u2022\u2022\u2022\u2022\u2022\u2022' : 'Hanya username tersimpan') + '</div></div>'
-        + '<button type="button" title="Hapus dari daftar" onpointerdown="event.preventDefault();event.stopPropagation();_lgHapusAkun(decodeURIComponent(\'' + arg + '\'))" style="background:none;border:none;color:#9CA3AF;cursor:pointer;font-size:15px;padding:4px;display:flex;"><i class="ti ti-x"></i></button>'
-        + '</div>';
-    }).join('');
-  box.style.display = 'block';
-}
+function _lgTampilAkun() {}
+try { localStorage.removeItem(_LG_AKUN_KEY); } catch (e) {}
 function _lgPilihAkun(usr) {
   var u = document.getElementById('login-user'), p = document.getElementById('login-pass'), cap = document.getElementById('login-cap-input');
   var o = _lgAkunMuat().filter(function (x) { return x.u === usr; })[0];
@@ -15301,7 +15277,10 @@ async function doLogin(){
   if(!cap){ msg.textContent='Kode keamanan wajib diisi!'; err.style.display='block'; return; }
   if(cap !== _loginCaptchaText){ msg.textContent='Kode keamanan salah, silakan coba lagi!'; err.style.display='block'; _refreshLoginCaptcha(); return; }
 
-  if (isGAS() && ADMIN_USERS.hasOwnProperty(usr)) { try { const c = await gsRun('verifySuperadminLogin', usr, pwd); if (c && c.status === 'ok') ADMIN_USERS[usr] = pwd; } catch (e) {} }
+  err.style.display='none';
+  btn.innerHTML='<i class="ti ti-loader" style="animation:spin 1s linear infinite;"></i> Memproses...'; btn.disabled=true;
+  let preTok = null;
+  if (isGAS() && ADMIN_USERS.hasOwnProperty(usr)) { try { const c = await gsRun('verifySuperadminLogin', usr, pwd); if (c && c.status === 'ok') { ADMIN_USERS[usr] = pwd; preTok = c; } } catch (e) {} }
 
   if (ADMIN_USERS[usr] === pwd) {
     err.style.display='none';
@@ -15319,7 +15298,7 @@ async function doLogin(){
     // kosong -- fungsi simpan tetap jalan seperti biasa untuk mode lokal.
     if (isGAS()) {
       try {
-        const resTok = await gsRun('verifySuperadminLogin', usr, pwd);
+        const resTok = preTok || await gsRun('verifySuperadminLogin', usr, pwd);
         if (resTok && resTok.status === 'ok' && resTok.token) {
           currentUserToken = resTok.token;
         } else {
@@ -16342,19 +16321,18 @@ applyMode();
       <div style="margin-bottom:12px;">
         <label style="font-size:12px;font-weight:700;color:#5A7050;display:block;margin-bottom:5px;">Username</label>
         <div style="position:relative;">
-          <input type="text" id="login-user" name="username" class="lg-mask" autocomplete="off" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username" style="width:100%;padding:11px 40px 11px 14px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;color:#1A2B16;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#4A9020'" onblur="this.style.borderColor='#D8E8D0'" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()">
-          <button type="button" onclick="togglePassField('login-user', this)" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#8EA886;font-size:16px;"><i class="ti ti-eye"></i></button>
+          <input type="text" id="login-user" name="username" autocomplete="username" autocapitalize="none" autocorrect="off" spellcheck="false" placeholder="Masukkan username" style="width:100%;padding:11px 40px 11px 14px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;color:#1A2B16;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#4A9020'" onblur="this.style.borderColor='#D8E8D0'" onkeydown="if(event.key==='Enter')document.getElementById('login-pass').focus()">
           <div id="login-akun-list" style="display:none;position:absolute;left:0;right:0;top:100%;margin-top:4px;background:#fff;border:1.5px solid #D8E8D0;border-radius:10px;box-shadow:0 10px 28px rgba(0,0,0,.16);z-index:5;overflow:hidden;"></div>
         </div>
       </div>
       <div style="margin-bottom:12px;">
         <label style="font-size:12px;font-weight:700;color:#5A7050;display:block;margin-bottom:5px;">Password</label>
         <div style="position:relative;">
-          <input type="password" id="login-pass" name="password" autocomplete="new-password" placeholder="Masukkan password" style="width:100%;padding:11px 40px 11px 14px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;color:#1A2B16;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#4A9020'" onblur="this.style.borderColor='#D8E8D0'" onkeydown="if(event.key==='Enter'){document.getElementById('login-cap-input').focus();}">
+          <input type="password" id="login-pass" name="password" autocomplete="current-password" placeholder="Masukkan password" style="width:100%;padding:11px 40px 11px 14px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;font-family:'Plus Jakarta Sans',sans-serif;color:#1A2B16;outline:none;box-sizing:border-box;" onfocus="this.style.borderColor='#4A9020'" onblur="this.style.borderColor='#D8E8D0'" onkeydown="if(event.key==='Enter'){document.getElementById('login-cap-input').focus();}">
           <button type="button" onclick="togglePass()" style="position:absolute;right:10px;top:50%;transform:translateY(-50%);background:none;border:none;cursor:pointer;color:#8EA886;font-size:16px;" id="pass-eye"><i class="ti ti-eye"></i></button>
         </div>
       </div>
-      <label style="display:flex;align-items:center;gap:7px;font-size:12px;color:#5A7050;margin:-4px 0 12px;cursor:pointer;user-select:none;"><input type="checkbox" id="login-ingat" checked style="accent-color:#2E6B15;width:15px;height:15px;margin:0;"> Ingat akun ini di perangkat ini</label>
+      
       <div style="margin-bottom:1.3rem;">
         <label style="font-size:12px;font-weight:700;color:#5A7050;display:block;margin-bottom:5px;">Kode Keamanan</label>
         <div style="display:flex;gap:8px;align-items:stretch;">
