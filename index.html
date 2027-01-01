@@ -1048,6 +1048,9 @@ body.sidebar-hidden .sidebar.rail-tap-open{width:220px;min-width:220px;box-shado
   .mob-drawer{top:auto;left:0;right:0;bottom:calc(var(--mob-nav-h) + env(safe-area-inset-bottom,0px));width:100%;max-height:calc(84vh - var(--mob-nav-h));border-radius:18px 18px 0 0;overflow:hidden;transform:translateY(calc(100% + var(--mob-nav-h) + env(safe-area-inset-bottom,0px)));box-shadow:0 -10px 32px rgba(0,0,0,.4);padding-bottom:0;}
   #btn-topbar-login{display:none!important;}
   body.is-admin #mob-nav-login{display:none;}
+  body:not(.is-admin) #mob-nav-profil{display:none;}
+  #btn-topbar-profil{display:none!important;}
+  #topbar-profil-dropdown{position:fixed!important;top:auto!important;right:8px!important;bottom:calc(var(--mob-nav-h) + 10px + env(safe-area-inset-bottom,0px))!important;z-index:330!important;}
   #mob-bottom-nav.mbn-up{z-index:320;}   /* saat menu terbuka, bar navigasi tetap tampak di atas latar gelap */
   .mob-drawer.open{transform:translateY(0);}
   .mob-drawer::before{content:"";display:block;flex-shrink:0;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);margin:8px auto 6px;}
@@ -14542,13 +14545,15 @@ function toggleTopbarProfil(ev) {
   if (ev) ev.stopPropagation();
   const dd = document.getElementById('topbar-profil-dropdown');
   if (!dd) return;
+  // di HP panel dipindah ke body agar muncul tepat di atas navigasi bawah
+  if (window.getComputedStyle(document.getElementById('mob-bottom-nav')).display !== 'none' && dd.parentNode !== document.body) document.body.appendChild(dd);
   dd.style.display = (dd.style.display === 'block') ? 'none' : 'block';
 }
 document.addEventListener('click', function(e) {
   const wrap = document.getElementById('topbar-profile-wrap');
   const dd = document.getElementById('topbar-profil-dropdown');
   if (!wrap || !dd || dd.style.display !== 'block') return;
-  if (!wrap.contains(e.target)) dd.style.display = 'none';
+  if (!wrap.contains(e.target) && !dd.contains(e.target)) dd.style.display = 'none';
 });
 
 function _renderSapaan(tpl, nama, jabatan) {
@@ -32641,6 +32646,7 @@ ${allPages}
   <button type="button" class="mbn-btn active" id="mob-nav-home" onclick="mobNavHome()"><i class="ti ti-home"></i><span>Beranda</span></button>
   <button type="button" class="mbn-btn" id="mob-nav-menu" onclick="toggleMobDrawer()"><i class="ti ti-layout-grid"></i><span>Menu</span></button>
   <button type="button" class="mbn-btn" id="mob-nav-login" onclick="closeMobDrawer();showLoginModal()" aria-label="Login Admin"><i class="ti ti-login"></i><span>Login</span></button>
+  <button type="button" class="mbn-btn" id="mob-nav-profil" onclick="closeMobDrawer();toggleTopbarProfil(event)" aria-label="Profil dan logout"><i class="ti ti-user-circle"></i><span>Profil</span></button>
 </nav>
 
 <!-- MOBILE OVERLAY -->
