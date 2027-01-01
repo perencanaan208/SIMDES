@@ -15762,6 +15762,19 @@ function syncCardManajemenUser() {
   }
 }
 
+// Saklar aktif/nonaktif: password dikirim kosong, jadi password lama tidak berubah
+async function ubahAktifUser(cek) {
+  const u = daftarUser.find(function (x) { return x.username === decodeURIComponent(cek.dataset.usr); });
+  if (!u) return;
+  const teks = cek.parentNode.querySelector('b'), aktif = cek.checked;
+  cek.disabled = true; teks.textContent = 'Menyimpan...';
+  let res = null;
+  try { res = await gsRun('saveUser', u.username, '', u.nama, u.role, JSON.stringify(u.permission || {}), aktif, currentUserToken); } catch (e) {}
+  if (res && res.status === 'ok') u.aktif = aktif;
+  else { cek.checked = !aktif; alert((res && res.message) || 'Gagal mengubah status akun. Coba login ulang.'); }
+  cek.disabled = false; teks.textContent = u.aktif ? 'Aktif' : 'Nonaktif';
+}
+
 async function renderUserList() {
   syncCardManajemenUser();
   if (!_isSuperadmin()) return;
@@ -15783,9 +15796,9 @@ async function renderUserList() {
     return;
   }
   tbody.innerHTML = daftarUser.map((u, i) => {
-    const statusBadge = u.aktif
-      ? '<span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:#DCFCE7;color:#15803D;">Aktif</span>'
-      : '<span style="font-size:10px;font-weight:700;padding:3px 10px;border-radius:20px;background:#F3F4F6;color:#6B7280;">Nonaktif</span>';
+    const statusBadge = '<label class="usr-sw" title="' + (u.aktif ? 'Klik untuk menonaktifkan' : 'Klik untuk mengaktifkan') + '">'
+      + '<input type="checkbox" data-usr="' + encodeURIComponent(u.username) + '"' + (u.aktif ? ' checked' : '') + ' onchange="ubahAktifUser(this)">'
+      + '<span class="usr-geser"></span><b>' + (u.aktif ? 'Aktif' : 'Nonaktif') + '</b></label>';
     return `<tr>
       <td style="text-align:center;color:#8EA886;">${i+1}</td>
       <td style="font-weight:700;">${u.username}</td>
@@ -41096,5 +41109,16 @@ body:not(.is-admin) .sb-foto{background:rgba(255,255,255,.15);color:#fff;border-
   });
 })();
 </script>
+<style>
+.usr-sw{display:inline-flex;align-items:center;gap:7px;cursor:pointer;position:relative;}
+.usr-sw input{position:absolute;opacity:0;width:38px;height:22px;margin:0;cursor:pointer;}
+.usr-geser{width:38px;height:22px;border-radius:22px;background:#CBD5E1;position:relative;transition:background .2s;flex-shrink:0;pointer-events:none;}
+.usr-geser::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;box-shadow:0 1px 3px rgba(0,0,0,.35);transition:transform .2s;}
+.usr-sw input:checked+.usr-geser{background:#22A34A;}
+.usr-sw input:checked+.usr-geser::after{transform:translateX(16px);}
+.usr-sw input:focus-visible+.usr-geser{outline:2px solid #2E6B15;outline-offset:2px;}
+.usr-sw input:disabled+.usr-geser{opacity:.5;}
+.usr-sw b{font-size:10.5px;color:#6B7280;min-width:58px;text-align:left;}
+</style>
 </body>
 </html>
