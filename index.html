@@ -1049,6 +1049,8 @@ body.sidebar-hidden .sidebar.rail-tap-open{width:220px;min-width:220px;box-shado
   #btn-topbar-login{display:none!important;}
   body.is-admin #mob-nav-login{display:none;}
   body:not(.is-admin) #mob-nav-profil{display:none;}
+  #mob-nav-profil{color:#fff;}
+  #mob-nav-profil i{width:28px;height:28px;border-radius:50%;background:#DC2626;border:1.5px solid #fff;display:flex;align-items:center;justify-content:center;font-size:17px;}
   #btn-topbar-profil{display:none!important;}
   #topbar-profil-dropdown{position:fixed!important;top:auto!important;right:8px!important;bottom:calc(var(--mob-nav-h) + 10px + env(safe-area-inset-bottom,0px))!important;z-index:330!important;}
   #mob-bottom-nav.mbn-up{z-index:320;}   /* saat menu terbuka, bar navigasi tetap tampak di atas latar gelap */
@@ -32646,7 +32648,7 @@ ${allPages}
   <button type="button" class="mbn-btn active" id="mob-nav-home" onclick="mobNavHome()"><i class="ti ti-home"></i><span>Beranda</span></button>
   <button type="button" class="mbn-btn" id="mob-nav-menu" onclick="toggleMobDrawer()"><i class="ti ti-layout-grid"></i><span>Menu</span></button>
   <button type="button" class="mbn-btn" id="mob-nav-login" onclick="closeMobDrawer();showLoginModal()" aria-label="Login Admin"><i class="ti ti-login"></i><span>Login</span></button>
-  <button type="button" class="mbn-btn" id="mob-nav-profil" onclick="closeMobDrawer();toggleTopbarProfil(event)" aria-label="Profil dan logout"><i class="ti ti-user-circle"></i><span>Profil</span></button>
+  <button type="button" class="mbn-btn" id="mob-nav-profil" onclick="closeMobDrawer();toggleTopbarProfil(event)" aria-label="Logout"><i class="ti ti-logout"></i><span>Logout</span></button>
 </nav>
 
 <!-- MOBILE OVERLAY -->
