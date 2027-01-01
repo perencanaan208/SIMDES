@@ -1046,6 +1046,8 @@ body.sidebar-hidden .sidebar.rail-tap-open{width:220px;min-width:220px;box-shado
   .mbn-btn.active i{background:rgba(255,255,255,.2);border-radius:14px;padding:3px 16px;}
   /* Daftar menu: bottom sheet yang naik dari bawah */
   .mob-drawer{top:auto;left:0;right:0;bottom:calc(var(--mob-nav-h) + env(safe-area-inset-bottom,0px));width:100%;max-height:calc(84vh - var(--mob-nav-h));border-radius:18px 18px 0 0;overflow:hidden;transform:translateY(calc(100% + var(--mob-nav-h) + env(safe-area-inset-bottom,0px)));box-shadow:0 -10px 32px rgba(0,0,0,.4);padding-bottom:0;}
+  #btn-topbar-login{display:none!important;}
+  body.is-admin #mob-nav-login{display:none;}
   #mob-bottom-nav.mbn-up{z-index:320;}   /* saat menu terbuka, bar navigasi tetap tampak di atas latar gelap */
   .mob-drawer.open{transform:translateY(0);}
   .mob-drawer::before{content:"";display:block;flex-shrink:0;width:42px;height:4px;border-radius:2px;background:rgba(255,255,255,.35);margin:8px auto 6px;}
@@ -15248,7 +15250,10 @@ function _lgDekrip(o) {
 }
 function _lgAkunMuat() { try { var a = JSON.parse(localStorage.getItem(_LG_AKUN_KEY) || '[]'); return Array.isArray(a) ? a : []; } catch (e) { return []; } }
 function _lgAkunTulis(a) { try { localStorage.setItem(_LG_AKUN_KEY, JSON.stringify(a)); } catch (e) {} }
-function _lgSimpanAkun() {}
+function _lgSimpanAkun(usr, pwd) { // memunculkan saran "Simpan sandi" milik Chrome sendiri
+  if (!window.PasswordCredential || !navigator.credentials) return;
+  navigator.credentials.store(new PasswordCredential({ id: usr, password: pwd })).catch(function () {});
+}
 function _lgSembunyiAkun() { var b = document.getElementById('login-akun-list'); if (b) b.style.display = 'none'; }
 function _lgTampilAkun() {}
 try { localStorage.removeItem(_LG_AKUN_KEY); } catch (e) {}
@@ -32635,6 +32640,7 @@ ${allPages}
 <nav class="mob-bottom-nav" id="mob-bottom-nav" aria-label="Navigasi utama">
   <button type="button" class="mbn-btn active" id="mob-nav-home" onclick="mobNavHome()"><i class="ti ti-home"></i><span>Beranda</span></button>
   <button type="button" class="mbn-btn" id="mob-nav-menu" onclick="toggleMobDrawer()"><i class="ti ti-layout-grid"></i><span>Menu</span></button>
+  <button type="button" class="mbn-btn" id="mob-nav-login" onclick="closeMobDrawer();showLoginModal()" aria-label="Login Admin"><i class="ti ti-login"></i><span>Login</span></button>
 </nav>
 
 <!-- MOBILE OVERLAY -->
