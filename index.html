@@ -1013,8 +1013,6 @@ body.sidebar-hidden .sidebar.rail-tap-open{width:220px;min-width:220px;box-shado
 /* -- HP (<=600px): hamburger & sidebar dihilangkan; navigasi bawah (Beranda | Menu); menu naik dari bawah; login jadi ikon di topbar kanan.
       Tampilan PC/tablet TIDAK berubah: semua aturan HP berada di dalam media query ini. -- */
 .mob-bottom-nav{display:none;}
-/* LHI Aset Desa disembunyikan (sudah ada aplikasi aset terpisah). Untuk menampilkan lagi: hapus baris di bawah ini. */
-#tab-aset-lhi-rekap,#mob-tab-aset-lhi-rekap,#tab-pengaturan-upload-lhi,#mob-tab-pengaturan-upload-lhi{display:none!important;}
 #btn-topbar-login{display:none;align-items:center;justify-content:center;flex-shrink:0;width:34px;height:34px;background:rgba(255,255,255,.12);border:1px solid rgba(255,255,255,.2);border-radius:50%;cursor:pointer;color:#fff;font-size:16px;padding:0;font-family:inherit;transition:background .15s;}
 #btn-topbar-login:hover{background:rgba(255,255,255,.25);}
 /* PC/tablet: tombol Login pindah ke topbar kanan (bulat hijau + ikon panah masuk); setelah login diganti tombol profil */
@@ -1149,7 +1147,6 @@ body.dark-mode hr{border-color:#28392C;}
 .prc-hide, body.is-admin .admin-only.prc-hide{display:none !important;}
 #tab-perencanaan-input, #mob-tab-perencanaan-input,
 #tab-perangkat-dashboard, #mob-tab-perangkat-dashboard,
-#tab-perangkat-input, #mob-tab-perangkat-input{display:none !important;}   /* sub menu Input Perencanaan disembunyikan: input lewat Rekap Perencanaan */
 </style>
 <!-- SheetJS: dipakai untuk membaca file Excel/CSV saat import data peserta (PKA TU Umum) -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
@@ -1285,7 +1282,6 @@ body.dark-mode hr{border-color:#28392C;}
     <div class="tabs closed">
       <button class="tab admin-only pub-menu" onclick="gotoTab('aset-rekap',this)" id="tab-aset-rekap" data-menu="aset-rekap"><i class="ti ti-building-warehouse"></i> <span>Data Pembangunan</span></button>
       <button class="tab admin-only pub-menu" onclick="gotoTab('aset-kantor-rekap',this)" id="tab-aset-kantor-rekap" data-menu="aset-kantor-rekap"><i class="ti ti-briefcase"></i> <span>Data Aset Kantor</span></button>
-      <button class="tab admin-only pub-menu" onclick="gotoTab('aset-lhi-rekap',this)" id="tab-aset-lhi-rekap" data-menu="aset-lhi-rekap"><i class="ti ti-clipboard-list"></i> <span>LHI Aset Desa</span></button>
     </div>
     <div class="sidebar-section" style="margin-top:6px;" onclick="toggleSideGroup(this)"><i class="ti ti-building-community sec-ico"></i><span>Program Sektoral</span> <i class="ti ti-chevron-right chev"></i></div>
     <div class="tabs closed">
@@ -1325,7 +1321,6 @@ body.dark-mode hr{border-color:#28392C;}
     <div class="sidebar-section" style="margin-top:6px;" onclick="toggleSideGroup(this)"><i class="ti ti-building-bank sec-ico"></i><span>Data Pemerintahan</span> <i class="ti ti-chevron-right chev"></i></div>
     <div class="tabs closed">
       <button class="tab admin-only" onclick="gotoTab('perangkat-dashboard',this)" id="tab-perangkat-dashboard" data-menu="perangkat-dashboard"><i class="ti ti-layout-dashboard"></i> <span>Dashboard</span></button>
-      <button class="tab admin-only" onclick="gotoTab('perangkat-input',this)" id="tab-perangkat-input" data-menu="perangkat-input"><i class="ti ti-user-plus"></i> <span>Input Data Perangkat</span></button>
       <button class="tab admin-only" onclick="gotoTab('perangkat-rekap',this)" id="tab-perangkat-rekap" data-menu="perangkat-rekap"><i class="ti ti-users-group"></i> <span>Rekap Data Perangkat</span></button>
       <button class="tab admin-only" onclick="gotoTab('perangkat-purna',this)" id="tab-perangkat-purna" data-menu="perangkat-purna"><i class="ti ti-user-off"></i> <span>Data Perangkat Purna</span></button>
       <button class="tab admin-only" onclick="gotoTab('bpd-rekap',this)" id="tab-bpd-rekap" data-menu="bpd-rekap"><i class="ti ti-users"></i> <span>Data BPD</span></button>
@@ -1370,7 +1365,6 @@ body.dark-mode hr{border-color:#28392C;}
     <div class="sidebar-section" style="margin-top:6px;" onclick="toggleSideGroup(this)"><i class="ti ti-upload sec-ico"></i><span>Upload Data Kegiatan</span> <i class="ti ti-chevron-right chev"></i></div>
     <div class="tabs closed">
       <button class="tab admin-only" onclick="gotoTab('pengaturan-upload-kegiatan',this)" id="tab-pengaturan-upload-kegiatan" data-menu="pengaturan"><i class="ti ti-file-spreadsheet"></i> <span>Upload Data Kegiatan</span></button>
-      <button class="tab admin-only" onclick="gotoTab('pengaturan-upload-lhi',this)" id="tab-pengaturan-upload-lhi" data-action="upload" data-menu-ctx="aset-lhi-rekap"><i class="ti ti-file-spreadsheet"></i> <span>Upload Data LHI Aset Desa</span></button>
       <button class="tab admin-only" onclick="gotoTab('pengaturan-upload-program',this)" id="tab-pengaturan-upload-program" data-action="upload" data-menu-ctx="program-rekap"><i class="ti ti-file-spreadsheet"></i> <span>Upload Data Program Sektoral</span></button>
     </div>
     <div class="sidebar-section" style="margin-top:6px;" onclick="toggleSideGroup(this)"><i class="ti ti-world sec-ico"></i><span>Publik</span> <i class="ti ti-chevron-right chev"></i></div>
@@ -32691,7 +32685,6 @@ ${allPages}
     <div class="mob-drawer-tabs closed">
       <button class="mob-tab admin-only pub-menu" onclick="mobGotoTab('aset-rekap',this)" id="mob-tab-aset-rekap" data-menu="aset-rekap"><i class="ti ti-building-warehouse"></i> Data Pembangunan</button>
       <button class="mob-tab admin-only pub-menu" onclick="mobGotoTab('aset-kantor-rekap',this)" id="mob-tab-aset-kantor-rekap" data-menu="aset-kantor-rekap"><i class="ti ti-briefcase"></i> Data Aset Kantor</button>
-      <button class="mob-tab admin-only pub-menu" onclick="mobGotoTab('aset-lhi-rekap',this)" id="mob-tab-aset-lhi-rekap" data-menu="aset-lhi-rekap"><i class="ti ti-clipboard-list"></i> LHI Aset Desa</button>
     </div>
     <div class="mob-drawer-section" style="margin-top:6px;" onclick="toggleSideGroup(this)">Program Sektoral <i class="ti ti-chevron-right chev"></i></div>
     <div class="mob-drawer-tabs closed">
@@ -32731,7 +32724,6 @@ ${allPages}
     <div class="mob-drawer-section" style="margin-top:6px;" onclick="toggleSideGroup(this)">Data Pemerintahan <i class="ti ti-chevron-right chev"></i></div>
     <div class="mob-drawer-tabs closed">
       <button class="mob-tab admin-only" onclick="mobGotoTab('perangkat-dashboard',this)" id="mob-tab-perangkat-dashboard" data-menu="perangkat-dashboard"><i class="ti ti-layout-dashboard"></i> Dashboard</button>
-      <button class="mob-tab admin-only" onclick="mobGotoTab('perangkat-input',this)" id="mob-tab-perangkat-input" data-menu="perangkat-input"><i class="ti ti-user-plus"></i> Input Data Perangkat</button>
       <button class="mob-tab admin-only" onclick="mobGotoTab('perangkat-rekap',this)" id="mob-tab-perangkat-rekap" data-menu="perangkat-rekap"><i class="ti ti-users-group"></i> Rekap Data Perangkat</button>
       <button class="mob-tab admin-only" onclick="mobGotoTab('perangkat-purna',this)" id="mob-tab-perangkat-purna" data-menu="perangkat-purna"><i class="ti ti-user-off"></i> Data Perangkat Purna</button>
       <button class="mob-tab admin-only" onclick="mobGotoTab('bpd-rekap',this)" id="mob-tab-bpd-rekap" data-menu="bpd-rekap"><i class="ti ti-users"></i> Data BPD</button>
@@ -32774,7 +32766,6 @@ ${allPages}
     <div class="mob-drawer-section" style="margin-top:6px;" onclick="toggleSideGroup(this)">Upload Data Kegiatan <i class="ti ti-chevron-right chev"></i></div>
     <div class="mob-drawer-tabs closed">
       <button class="mob-tab admin-only" onclick="mobGotoTab('pengaturan-upload-kegiatan',this)" id="mob-tab-pengaturan-upload-kegiatan" data-menu="pengaturan"><i class="ti ti-file-spreadsheet"></i> Upload Data Kegiatan</button>
-      <button class="mob-tab admin-only" onclick="mobGotoTab('pengaturan-upload-lhi',this)" id="mob-tab-pengaturan-upload-lhi" data-action="upload" data-menu-ctx="aset-lhi-rekap"><i class="ti ti-file-spreadsheet"></i> Upload Data LHI Aset Desa</button>
       <button class="mob-tab admin-only" onclick="mobGotoTab('pengaturan-upload-program',this)" id="mob-tab-pengaturan-upload-program" data-action="upload" data-menu-ctx="program-rekap"><i class="ti ti-file-spreadsheet"></i> Upload Data Program Sektoral</button>
     </div>
     <div class="mob-drawer-section" style="margin-top:6px;" onclick="toggleSideGroup(this)">Publik <i class="ti ti-chevron-right chev"></i></div>
