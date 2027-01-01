@@ -34412,11 +34412,17 @@ function _vsRender(st) {
   _vsAnim('vs-kemarin', st.kemarin);
   _vsAnim('vs-total', st.total);
 }
+function _vsBot() { // peramban otomatis / server: tidak ikut dihitung
+  var ua = navigator.userAgent || '', zona = '';
+  try { zona = Intl.DateTimeFormat().resolvedOptions().timeZone || ''; } catch (e) {}
+  return !!navigator.webdriver || /bot|crawl|spider|headless|lighthouse|vercel/i.test(ua) ||
+    (!!zona && !/^Asia\/(Jakarta|Pontianak|Makassar|Ujung_Pandang|Jayapura|Bangkok)$/.test(zona));
+}
 async function muatPengunjung() {
   if (!document.getElementById('vs-card')) return;
   if (typeof isGAS !== 'function' || !isGAS()) return;     // mode lokal/non-GAS: biarkan tanda "-"
   try {
-    var sudah = (_vsBacaTanda() === _vsTanggalLokal());
+    var sudah = _vsBot() || (_vsBacaTanda() === _vsTanggalLokal());
     var fn = sudah ? 'ambilStatistikPengunjung' : 'catatPengunjung';
     var res = await gsRun(fn);
     if (res && res.status === 'ok') {
