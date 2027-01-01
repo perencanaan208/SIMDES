@@ -41011,8 +41011,8 @@ fetch('https://script.google.com/macros/s/AKfycbzZs3Mos9WtF3V9YKnBz5YmRU5J1yhu_b
 #sb-profil,#sb-cari,.sidebar-footer{flex-shrink:0;}
 .sidebar-nav{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
 #btn-login-admin,#btn-logout-admin{display:none!important;}
-#sb-profil{display:none;align-items:center;gap:10px;margin:10px 10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(212,175,55,.35);}
-body.is-admin #sb-profil{display:flex;}
+#sb-profil{display:flex;align-items:center;gap:10px;margin:10px 10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(212,175,55,.35);}
+body:not(.is-admin) .sb-foto{background:rgba(255,255,255,.15);color:#fff;border-color:rgba(255,255,255,.4);}
 .sb-foto{width:46px;height:46px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#fff;color:#2E6B15;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #D4AF37;}
 .sb-foto img{width:100%;height:100%;object-fit:cover;object-position:top;}
 #sb-jabatan{font-size:10.5px;color:#FDE68A;font-weight:700;}
@@ -41042,6 +41042,13 @@ body.is-admin #sb-profil{display:flex;}
   }
   // Kartu profil mengikuti data profil yang sudah ada
   function salin() {
+    if (!document.body.classList.contains('is-admin')) { // belum login
+      el('sb-jabatan').textContent = 'Mode Publik';
+      el('sb-nama').textContent = 'Tamu';
+      el('sb-foto-img').style.display = 'none';
+      el('sb-foto-ikon').style.display = '';
+      return;
+    }
     var n = el('profil-dd-nama'), j = el('profil-dd-jabatan'), f = el('profil-dd-foto');
     if (n) el('sb-nama').textContent = n.textContent;
     if (j) el('sb-jabatan').textContent = j.textContent;
@@ -41052,6 +41059,7 @@ body.is-admin #sb-profil{display:flex;}
   }
   var dd = el('topbar-profil-dropdown');
   if (dd) new MutationObserver(salin).observe(dd, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'style'] });
+  new MutationObserver(salin).observe(document.body, { attributes: true, attributeFilter: ['class'] });
   salin();
   // Pencarian menu
   var nav = document.querySelector('.sidebar-nav'), cari = el('sb-cari-input');
