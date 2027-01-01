@@ -1291,6 +1291,12 @@ body.dark-mode hr{border-color:#28392C;}
 <aside class="sidebar">
   <div class="sidebar-shimmer-layer" aria-hidden="true"></div>
 
+  <div id="sb-profil">
+    <div class="sb-foto"><img id="sb-foto-img" alt="" style="display:none;"><i class="ti ti-user" id="sb-foto-ikon"></i></div>
+    <div style="min-width:0;"><div id="sb-jabatan">Admin</div><div id="sb-nama">-</div></div>
+  </div>
+  <div id="sb-cari"><i class="ti ti-search"></i><input type="search" id="sb-cari-input" placeholder="Cari menu..." autocomplete="off" aria-label="Cari menu"></div>
+
   <!-- Navigasi -->
   <nav class="sidebar-nav" style="padding-top:10px;">
     <div class="tabs" style="padding-top:8px;">
@@ -1418,7 +1424,7 @@ body.dark-mode hr{border-color:#28392C;}
 
   <!-- Footer sidebar: aksi (muat ulang, login/logout) + sync status -->
   <div class="sidebar-footer">
-    <button class="side-action-btn reload" onclick="loadDariSheets()" title="Muat Ulang"><i class="ti ti-refresh"></i> Muat Ulang</button>
+    <button class="side-action-btn reload" onclick="loadDariSheets()"><i class="ti ti-refresh"></i> Muat Ulang</button>
     <button class="side-action-btn login" id="btn-login-admin" onclick="showLoginModal()" title="Login Admin"><i class="ti ti-login"></i> Login</button>
     <button class="side-action-btn logout" id="btn-logout-admin" onclick="konfirmasiLogout()" title="Logout" style="display:none;"><i class="ti ti-logout"></i> Logout</button>
     <div style="display:flex;align-items:center;gap:7px;padding:6px 10px;background:rgba(255,255,255,.07);border-radius:8px;">
@@ -13302,7 +13308,7 @@ function setSyncStatus(state) {
   const txt = document.getElementById('sync-txt');
   const map = {
     loading   : ['#2563EB','Memuat data...'],
-    connected : ['#4A9020','Terhubung ✓'],
+    connected : ['#4A9020','Database online'],
     saving    : ['#D97706','Menyimpan...'],
     saved     : ['#4A9020','Tersimpan ✓'],
     error     : ['#DC2626','Error — coba Muat Ulang'],
@@ -15142,6 +15148,7 @@ function _refreshLoginCaptcha() {
 }
 
 function showLoginModal(){
+  if (isGAS()) gsRun('loadSetting','pemanasan').catch(function(){});
   var _lm = document.getElementById('login-modal');
   _lm.classList.remove('lg-out');
   _lm.style.display='flex';   // animasi masuk (CSS) otomatis berjalan setiap modal tampil
@@ -15366,7 +15373,7 @@ async function doLogin(){
     try { _lgSimpanAkun(usr, pwd); } catch (e) {}
     _saveSessionAuth();
     _refreshSemuaTampilanSetelahFilterWilayah();
-    setTimeout(()=>{ isAdmin=true; hideLoginModal(); applyMode(); startIdleTimer(); _notifSapaan('login'); ['mousemove','mousedown','keydown','touchstart','scroll','click'].forEach(ev=>document.addEventListener(ev,resetTimer,{passive:true})); },400);
+    setTimeout(()=>{ isAdmin=true; hideLoginModal(); applyMode(); startIdleTimer(); _notifSapaan('login'); ['mousemove','mousedown','keydown','touchstart','scroll','click'].forEach(ev=>document.addEventListener(ev,resetTimer,{passive:true})); },0);
     return;
   }
 
@@ -32817,12 +32824,12 @@ ${allPages}
     </div>
   </nav>
   <div class="mob-drawer-footer">
-    <button class="side-action-btn reload" onclick="loadDariSheets()" title="Muat Ulang"><i class="ti ti-refresh"></i> Muat Ulang</button>
+    <button class="side-action-btn reload" onclick="loadDariSheets()"><i class="ti ti-refresh"></i> Muat Ulang</button>
     <button class="side-action-btn login" id="mob-btn-login-admin" onclick="showLoginModal()" title="Login Admin"><i class="ti ti-login"></i> Login</button>
     <button class="side-action-btn logout" id="mob-btn-logout-admin" onclick="konfirmasiLogout()" title="Logout" style="display:none;"><i class="ti ti-logout"></i> Logout</button>
     <div style="display:flex;align-items:center;gap:7px;padding:6px 10px;background:rgba(255,255,255,.07);border-radius:8px;">
       <div class="sync-dot" id="mob-sync-dot" style="width:7px;height:7px;border-radius:50%;background:#4A9020;flex-shrink:0;"></div>
-      <span id="mob-sync-txt" style="font-size:10.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Terhubung</span>
+      <span id="mob-sync-txt" style="font-size:10.5px;color:rgba(255,255,255,.6);white-space:nowrap;overflow:hidden;text-overflow:ellipsis;">Database online</span>
     </div>
   </div>
 </div>
@@ -40997,6 +41004,88 @@ fetch('https://script.google.com/macros/s/AKfycbzZs3Mos9WtF3V9YKnBz5YmRU5J1yhu_b
   document.addEventListener('change', function (e) {
     if (e.isTrusted && e.target.tagName === 'SELECT') e.target.dataset.dipilih = '1';
   }, true);
+})();
+</script>
+<style>
+.sidebar{overflow:hidden!important;}
+#sb-profil,#sb-cari,.sidebar-footer{flex-shrink:0;}
+.sidebar-nav{min-height:0;overflow-y:auto;overflow-x:hidden;scrollbar-width:thin;scrollbar-color:rgba(255,255,255,.25) transparent;}
+#btn-login-admin,#btn-logout-admin{display:none!important;}
+#sb-profil{display:none;align-items:center;gap:10px;margin:10px 10px 0;padding:10px;border-radius:12px;background:rgba(255,255,255,.1);border:1px solid rgba(212,175,55,.35);}
+body.is-admin #sb-profil{display:flex;}
+.sb-foto{width:46px;height:46px;flex-shrink:0;border-radius:50%;overflow:hidden;background:#fff;color:#2E6B15;display:flex;align-items:center;justify-content:center;font-size:22px;border:2px solid #D4AF37;}
+.sb-foto img{width:100%;height:100%;object-fit:cover;object-position:top;}
+#sb-jabatan{font-size:10.5px;color:#FDE68A;font-weight:700;}
+#sb-nama{font-size:12.5px;color:#fff;font-weight:800;line-height:1.3;overflow-wrap:anywhere;}
+#sb-cari{display:flex;align-items:center;gap:7px;margin:10px;padding:0 10px;border-radius:9px;background:rgba(255,255,255,.1);color:rgba(255,255,255,.7);}
+#sb-cari input{flex:1;min-width:0;background:transparent;border:0;outline:0;color:#fff;font:inherit;font-size:12.5px;padding:9px 0;}
+#sb-cari input::placeholder{color:rgba(255,255,255,.55);}
+.sidebar-nav.cari .tab:not(.cari-cocok),.sidebar-nav.cari .sidebar-section:not(.cari-cocok){display:none!important;}
+.sidebar-nav.cari .tabs.closed{display:flex!important;}
+#vb-tip{display:none!important;}
+@media(min-width:601px){
+  body.is-admin #btn-topbar-profil{background:#DC2626!important;border:2px solid #fff!important;}
+  body.is-admin #btn-topbar-profil img,body.is-admin #btn-topbar-profil i{display:none!important;}
+  body.is-admin #btn-topbar-profil::after{content:"";width:20px;height:20px;background:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='white' stroke-width='2.4' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M9 4H5a1 1 0 0 0-1 1v14a1 1 0 0 0 1 1h4M15 8l4 4-4 4M19 12H9'/%3E%3C/svg%3E") center/contain no-repeat;}
+}
+</style>
+<script>
+(function () {
+  function el(i) { return document.getElementById(i); }
+  // Tombol kanan atas di komputer: Logout (di HP tetap lewat navigasi bawah)
+  var tombol = el('btn-topbar-profil');
+  if (tombol) {
+    tombol.onclick = function (e) {
+      if (window.matchMedia('(min-width:601px)').matches) konfirmasiLogout(); else toggleTopbarProfil(e);
+    };
+    tombol.title = 'Logout';
+  }
+  // Kartu profil mengikuti data profil yang sudah ada
+  function salin() {
+    var n = el('profil-dd-nama'), j = el('profil-dd-jabatan'), f = el('profil-dd-foto');
+    if (n) el('sb-nama').textContent = n.textContent;
+    if (j) el('sb-jabatan').textContent = j.textContent;
+    var ada = f && f.getAttribute('src') && f.style.display !== 'none';
+    if (ada) el('sb-foto-img').src = f.src;
+    el('sb-foto-img').style.display = ada ? 'block' : 'none';
+    el('sb-foto-ikon').style.display = ada ? 'none' : '';
+  }
+  var dd = el('topbar-profil-dropdown');
+  if (dd) new MutationObserver(salin).observe(dd, { subtree: true, childList: true, characterData: true, attributes: true, attributeFilter: ['src', 'style'] });
+  salin();
+  // Pencarian menu
+  var nav = document.querySelector('.sidebar-nav'), cari = el('sb-cari-input');
+  cari.addEventListener('input', function () {
+    var q = cari.value.trim().toLowerCase();
+    nav.classList.remove('cari');
+    nav.querySelectorAll('.cari-cocok').forEach(function (x) { x.classList.remove('cari-cocok'); });
+    if (!q) return;
+    nav.querySelectorAll('.tabs').forEach(function (grup) {
+      var judul = grup.previousElementSibling, bagian = judul && judul.classList.contains('sidebar-section') ? judul : null;
+      if (bagian && getComputedStyle(bagian).display === 'none') return;
+      var namaGrup = bagian ? bagian.textContent.toLowerCase() : '';
+      grup.querySelectorAll('.tab').forEach(function (t) {
+        // hak akses tetap berlaku: menu yang tersembunyi tidak ikut dimunculkan
+        if (getComputedStyle(t).display === 'none') return;
+        if ((t.textContent + ' ' + namaGrup).toLowerCase().indexOf(q) === -1) return;
+        t.classList.add('cari-cocok');
+        if (bagian) bagian.classList.add('cari-cocok');
+      });
+    });
+    nav.classList.add('cari');
+  });
+  // Grup yang dibuka digulir naik supaya semua sub menunya terlihat
+  nav.addEventListener('click', function (e) {
+    var bagian = e.target.closest('.sidebar-section');
+    if (!bagian) return;
+    setTimeout(function () {
+      var isi = bagian.nextElementSibling;
+      if (!isi || isi.classList.contains('closed')) return;
+      var n = nav.getBoundingClientRect(), a = bagian.getBoundingClientRect().top, b = isi.getBoundingClientRect().bottom;
+      var geser = Math.min(b - n.bottom + 8, a - n.top - 4);
+      if (geser > 0) nav.scrollBy({ top: geser, behavior: 'smooth' });
+    }, 60);
+  });
 })();
 </script>
 </body>
