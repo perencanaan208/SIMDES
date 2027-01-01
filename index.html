@@ -7591,9 +7591,9 @@ body.dark-mode hr{border-color:#28392C;}
         </select>
       </div>
       <div class="field" style="margin-bottom:12px;">
-        <label>Password Lama <span class="req">*</span> <span style="font-size:11px;color:#8EA886;font-weight:400;">(otomatis terisi)</span></label>
+        <label>Password Lama <span class="req">*</span> <span style="font-size:11px;color:#8EA886;font-weight:400;">(ketik password yang dipakai sekarang)</span></label>
         <div style="position:relative;">
-          <input type="password" id="pw-lama" readonly placeholder="Masukkan password saat ini" style="padding:10px 40px 10px 12px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;width:100%;font-family:'Plus Jakarta Sans',sans-serif;background:#F8FCF5;">
+          <input type="password" id="pw-lama" autocomplete="current-password" placeholder="Masukkan password saat ini" style="padding:10px 40px 10px 12px;font-size:13px;border:1.5px solid #D8E8D0;border-radius:8px;width:100%;font-family:'Plus Jakarta Sans',sans-serif;background:#F8FCF5;">
           <button type="button" onclick="togglePassField('pw-lama', this)" style="position:absolute;right:8px;top:50%;transform:translateY(-50%);background:none;border:none;color:#8EA886;cursor:pointer;padding:4px;display:flex;align-items:center;"><i class="ti ti-eye"></i></button>
         </div>
       </div>
@@ -15599,7 +15599,7 @@ function togglePassField(inputId, btn){
 function autoIsiPasswordLama(){
   const usr = document.getElementById('pw-username').value;
   const lamaEl = document.getElementById('pw-lama');
-  if (lamaEl) lamaEl.value = ADMIN_USERS[usr] || '';
+  if (lamaEl) lamaEl.value = ''; // password tidak lagi dikirim server, diketik manual
 }
 
 // ================================================================
